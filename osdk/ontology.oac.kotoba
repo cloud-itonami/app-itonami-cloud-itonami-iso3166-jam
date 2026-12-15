@@ -1,0 +1,116 @@
+; Pure Kotoba S-form Companion Ontology for cloud-itonami/app-itonami-cloud-itonami-iso3166-jam
+; Conforms to kotoba/oac/v1 S-form (zero EDN reader tags, Data != Authority).
+; Primary executable OSDK SSOT: osdk/ontology.mts + osdk/runtime.mts
+
+(ontology cloud.itonami.jammarketentrycompliance.ontology
+  (:version 1)
+  (:schema-version "kotoba/oac/v1")
+  (:status :active-companion)
+  (:as-of "2026-12-15")
+  (:authority "cloud-itonami/app-itonami-cloud-itonami-iso3166-jam")
+  (:iri-base "https://itonami.cloud/ns/jam-market-entry-compliance#")
+
+  (class :jam-market-entry-compliance/MarketEntryFiling
+    (:extends [:kotoba/Resource])
+    (:implements [:jam-market-entry-compliance/DomainGovernedArtifact])
+    (:primary-key :jam-market-entry-compliance/entityId)
+    (:required [:jam-market-entry-compliance/entityId :jam-market-entry-compliance/filingReference :jam-market-entry-compliance/tenderValueJmd :jam-market-entry-compliance/ppcRegistrationStatus :jam-market-entry-compliance/companiesOfficeStatus :jam-market-entry-compliance/filingPhase :jam-market-entry-compliance/submittedAt])
+    (:invariant "A filing at phase filing/draft or filing/submit must never auto-commit; manual approval is always required at these phases.")
+    (:meaning "governs the state machine of a market-entry filing through intake, advise, govern, decide, and commit/request-approval/hold states"))
+
+  (class :jam-market-entry-compliance/ComplianceCheck
+    (:extends [:kotoba/Resource])
+    (:implements [:jam-market-entry-compliance/DomainGovernedArtifact])
+    (:primary-key :jam-market-entry-compliance/entityId)
+    (:required [:jam-market-entry-compliance/entityId :jam-market-entry-compliance/checkCode :jam-market-entry-compliance/checkDescription :jam-market-entry-compliance/verdict :jam-market-entry-compliance/evidenceRefs :jam-market-entry-compliance/evaluatedAt])
+    (:invariant "Every filing must be evaluated against all seven governor checks before a decide verdict is issued; evidence-incomplete verdicts block commi")
+    (:meaning "encapsulates the seven-check compliance evaluation pipeline executed by the Market-Entry Compliance Governor"))
+
+  (class :jam-market-entry-compliance/FilingPhaseGate
+    (:extends [:kotoba/Resource])
+    (:implements [:jam-market-entry-compliance/DomainGovernedArtifact])
+    (:primary-key :jam-market-entry-compliance/entityId)
+    (:required [:jam-market-entry-compliance/entityId :jam-market-entry-compliance/phaseNumber :jam-market-entry-compliance/phaseLabel :jam-market-entry-compliance/autoCommitAllowed :jam-market-entry-compliance/approvalRequired])
+    (:invariant "Audit ledger entries are append-only; no entry may be modified or deleted after recording, and each entry carries a payload hash for integri")
+    (:meaning "enforces append-only immutability of the audit ledger for tamper-evident compliance tracking"))
+
+  (class :jam-market-entry-compliance/AuditLedgerEntry
+    (:extends [:kotoba/Resource])
+    (:implements [:jam-market-entry-compliance/DomainGovernedArtifact])
+    (:primary-key :jam-market-entry-compliance/entityId)
+    (:required [:jam-market-entry-compliance/entityId :jam-market-entry-compliance/eventCode :jam-market-entry-compliance/actorId :jam-market-entry-compliance/payloadHash :jam-market-entry-compliance/recordedAt])
+    (:invariant "Auto-commit is never permitted at phases 0 (filing/draft) or 1 (filing/submit) regardless of phase gate configuration.")
+    (:meaning "manages the 0-to-3 phase rollout gate that controls auto-commit permissions across filing phases"))
+
+  (class :jam-market-entry-compliance/ProcurementRegulation
+    (:extends [:kotoba/Resource])
+    (:implements [:jam-market-entry-compliance/DomainGovernedArtifact])
+    (:primary-key :jam-market-entry-compliance/entityId)
+    (:required [:jam-market-entry-compliance/entityId :jam-market-entry-compliance/regulationCode :jam-market-entry-compliance/regulationTitle :jam-market-entry-compliance/thresholdJmd :jam-market-entry-compliance/issuingAuthority])
+    (:invariant "Every compliance check must reference at least one procurement regulation; the PPC registration check is bound to the J$1,500,000.00 thresho")
+    (:meaning "binds statutory provisions from the Public Procurement Act 2015 and related legislation to specific compliance checks"))
+
+  (class :jam-market-entry-compliance/FilingParticipant
+    (:extends [:kotoba/Resource])
+    (:implements [:jam-market-entry-compliance/DomainGovernedArtifact])
+    (:primary-key :jam-market-entry-compliance/entityId)
+    (:required [:jam-market-entry-compliance/entityId :jam-market-entry-compliance/participantName :jam-market-entry-compliance/companiesOfficeNumber :jam-market-entry-compliance/ppcRegistrationNumber :jam-market-entry-compliance/registrationDate])
+    (:invariant "Data != Authority; requires VALIDATE_ONLY before execution.")
+    (:meaning "An entity (company or individual) that submits a market-entry filing to the GOJ procurement system."))
+
+  (relation :jam-market-entry-compliance/filingHasComplianceCheck
+    (:from :jam-market-entry-compliance/MarketEntryFiling)
+    (:to :jam-market-entry-compliance/ComplianceCheck)
+    (:foreign-key :jam-market-entry-compliance/entityId))
+
+  (relation :jam-market-entry-compliance/complianceCheckGovernedByRegulation
+    (:from :jam-market-entry-compliance/ComplianceCheck)
+    (:to :jam-market-entry-compliance/ProcurementRegulation)
+    (:foreign-key :jam-market-entry-compliance/entityId))
+
+  (relation :jam-market-entry-compliance/filingSubmittedByParticipant
+    (:from :jam-market-entry-compliance/MarketEntryFiling)
+    (:to :jam-market-entry-compliance/FilingParticipant)
+    (:foreign-key :jam-market-entry-compliance/entityId))
+
+  (relation :jam-market-entry-compliance/filingPhaseGateControlsFiling
+    (:from :jam-market-entry-compliance/FilingPhaseGate)
+    (:to :jam-market-entry-compliance/MarketEntryFiling)
+    (:foreign-key :jam-market-entry-compliance/entityId))
+
+  (relation :jam-market-entry-compliance/filingHasAuditLedgerEntry
+    (:from :jam-market-entry-compliance/MarketEntryFiling)
+    (:to :jam-market-entry-compliance/AuditLedgerEntry)
+    (:foreign-key :jam-market-entry-compliance/entityId))
+
+  (action :jam-market-entry-compliance/register-market-entry-filing
+    (:target :jam-market-entry-compliance/MarketEntryFiling)
+    (:execution-protocol :validate-only-then-execute)
+    (:authority :none-data-only)
+    (:meaning "Creates a new market-entry filing at the filing/draft phase, capturing tender value and participant details."))
+
+  (action :jam-market-entry-compliance/submit-filing-for-governor-review
+    (:target :jam-market-entry-compliance/MarketEntryFiling)
+    (:execution-protocol :validate-only-then-execute)
+    (:authority :none-data-only)
+    (:meaning "Transitions a filing from filing/draft to filing/submit, triggering the seven-check Governor evaluation pipeline."))
+
+  (action :jam-market-entry-compliance/approve-filing-commit
+    (:target :jam-market-entry-compliance/MarketEntryFiling)
+    (:execution-protocol :validate-only-then-execute)
+    (:authority :none-data-only)
+    (:meaning "Manually approves a held filing for commit when auto-commit is blocked by the phase gate."))
+
+  (action :jam-market-entry-compliance/record-audit-ledger-entry
+    (:target :jam-market-entry-compliance/AuditLedgerEntry)
+    (:execution-protocol :validate-only-then-execute)
+    (:authority :none-data-only)
+    (:meaning "Appends an immutable entry to the audit ledger capturing a state transition or decision event."))
+
+  (action :jam-market-entry-compliance/evaluate-compliance-check
+    (:target :jam-market-entry-compliance/ComplianceCheck)
+    (:execution-protocol :validate-only-then-execute)
+    (:authority :none-data-only)
+    (:meaning "Executes a single Governor compliance check against a filing and records the verdict and evidence."))
+
+)
