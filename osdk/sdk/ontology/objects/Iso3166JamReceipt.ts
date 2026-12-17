@@ -1,7 +1,7 @@
 import type { PropertyDef as $PropertyDef } from '@osdk/client';
 import { $osdkMetadata } from '../../OntologyMetadata.js';
 import type { $ExpectedClientVersion } from '../../OntologyMetadata.js';
-import type { MarketEntryFiling } from './MarketEntryFiling.js';
+import type { Iso3166JamSchemeEntry } from './Iso3166JamSchemeEntry.js';
 import type {
   PropertyKeys as $PropertyKeys,
   ObjectTypeDefinition as $ObjectTypeDefinition,
@@ -15,31 +15,34 @@ import type {
   SingleLinkAccessor as $SingleLinkAccessor,
 } from '@osdk/client';
 
-export namespace FilingParticipant {
+export namespace Iso3166JamReceipt {
   export type PropertyKeys =
-    | 'companiesOfficeNumber'
+    | 'canonicalTargetId'
     | 'createdAt'
     | 'egressPermitted'
-    | 'entityId'
     | 'executionMode'
     | 'governanceStatus'
-    | 'participantName'
-    | 'ppcRegistrationNumber'
-    | 'registrationDate'
+    | 'ontologyVerificationState'
+    | 'receiptId'
+    | 'repositoryAnchorId'
+    | 'rootCid'
+    | 'schemeEntryId'
+    | 'storageBackend'
     | 'updatedAt'
-    | 'validationDigest';
+    | 'validationDigest'
+    | 'verifiedAt';
 
   export interface Links {
-    readonly filing: $SingleLinkAccessor<MarketEntryFiling>;
+    readonly schemeEntry: $SingleLinkAccessor<Iso3166JamSchemeEntry>;
   }
 
   export interface Props {
     /**
      *   property status: active
      *
-     *   display name: 'CompaniesOfficeNumber'
+     *   display name: 'CanonicalTargetId'
      */
-    readonly companiesOfficeNumber: $PropType['string'] | undefined;
+    readonly canonicalTargetId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -55,12 +58,6 @@ export namespace FilingParticipant {
     /**
      *   property status: active
      *
-     *   display name: 'EntityId'
-     */
-    readonly entityId: $PropType['string'];
-    /**
-     *   property status: active
-     *
      *   display name: 'ExecutionMode'
      */
     readonly executionMode: $PropType['string'] | undefined;
@@ -73,21 +70,39 @@ export namespace FilingParticipant {
     /**
      *   property status: active
      *
-     *   display name: 'ParticipantName'
+     *   display name: 'OntologyVerificationState'
      */
-    readonly participantName: $PropType['string'] | undefined;
+    readonly ontologyVerificationState: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'PpcRegistrationNumber'
+     *   display name: 'ReceiptId'
      */
-    readonly ppcRegistrationNumber: $PropType['string'] | undefined;
+    readonly receiptId: $PropType['string'];
     /**
      *   property status: active
      *
-     *   display name: 'RegistrationDate'
+     *   display name: 'RepositoryAnchorId'
      */
-    readonly registrationDate: $PropType['timestamp'] | undefined;
+    readonly repositoryAnchorId: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'RootCid'
+     */
+    readonly rootCid: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'SchemeEntryId'
+     */
+    readonly schemeEntryId: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'StorageBackend'
+     */
+    readonly storageBackend: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -100,38 +115,44 @@ export namespace FilingParticipant {
      *   display name: 'ValidationDigest'
      */
     readonly validationDigest: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'VerifiedAt'
+     */
+    readonly verifiedAt: $PropType['timestamp'] | undefined;
   }
   export type StrictProps = Props;
 
-  export interface ObjectSet extends $ObjectSet<FilingParticipant, FilingParticipant.ObjectSet> {}
+  export interface ObjectSet extends $ObjectSet<Iso3166JamReceipt, Iso3166JamReceipt.ObjectSet> {}
 
   export type OsdkInstance<
     OPTIONS extends never | '$rid' = never,
-    K extends keyof FilingParticipant.Props = keyof FilingParticipant.Props,
-  > = $Osdk.Instance<FilingParticipant, OPTIONS, K>;
+    K extends keyof Iso3166JamReceipt.Props = keyof Iso3166JamReceipt.Props,
+  > = $Osdk.Instance<Iso3166JamReceipt, OPTIONS, K>;
 
   /** @deprecated use OsdkInstance */
   export type OsdkObject<
     OPTIONS extends never | '$rid' = never,
-    K extends keyof FilingParticipant.Props = keyof FilingParticipant.Props,
+    K extends keyof Iso3166JamReceipt.Props = keyof Iso3166JamReceipt.Props,
   > = OsdkInstance<OPTIONS, K>;
 }
 
-export interface FilingParticipant extends $ObjectTypeDefinition {
+export interface Iso3166JamReceipt extends $ObjectTypeDefinition {
   osdkMetadata: typeof $osdkMetadata;
   type: 'object';
-  apiName: 'FilingParticipant';
-  primaryKeyApiName: 'entityId';
+  apiName: 'Iso3166JamReceipt';
+  primaryKeyApiName: 'receiptId';
   primaryKeyType: 'string';
   __DefinitionMetadata?: {
-    objectSet: FilingParticipant.ObjectSet;
-    props: FilingParticipant.Props;
-    linksType: FilingParticipant.Links;
-    strictProps: FilingParticipant.StrictProps;
-    requiredProps: 'entityId';
-    apiName: 'FilingParticipant';
-    description: 'An entity (company or individual) that submits a market-entry filing to the GOJ procurement system.';
-    displayName: 'Filing Participant';
+    objectSet: Iso3166JamReceipt.ObjectSet;
+    props: Iso3166JamReceipt.Props;
+    linksType: Iso3166JamReceipt.Links;
+    strictProps: Iso3166JamReceipt.StrictProps;
+    requiredProps: 'receiptId';
+    apiName: 'Iso3166JamReceipt';
+    description: 'Content-addressed CARv2 / B2 persistence receipt for ISO3166-JAM.';
+    displayName: 'ISO3166-JAM Yataverse Receipt';
     icon: {
       type: 'blueprint';
       color: '#2D72D2';
@@ -139,24 +160,24 @@ export interface FilingParticipant extends $ObjectTypeDefinition {
     };
     implements: [];
     interfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     inverseInterfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     links: {
-      filing: $ObjectMetadata.Link<MarketEntryFiling, false>;
+      schemeEntry: $ObjectMetadata.Link<Iso3166JamSchemeEntry, false>;
     };
     pluralDisplayName: '';
-    primaryKeyApiName: 'entityId';
+    primaryKeyApiName: 'receiptId';
     primaryKeyType: 'string';
     properties: {
       /**
        *   property status: active
        *
-       *   display name: 'CompaniesOfficeNumber'
+       *   display name: 'CanonicalTargetId'
        */
-      companiesOfficeNumber: $PropertyDef<'string', 'nullable', 'single'>;
+      canonicalTargetId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -172,12 +193,6 @@ export interface FilingParticipant extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'EntityId'
-       */
-      entityId: $PropertyDef<'string', 'non-nullable', 'single'>;
-      /**
-       *   property status: active
-       *
        *   display name: 'ExecutionMode'
        */
       executionMode: $PropertyDef<'string', 'nullable', 'single'>;
@@ -190,21 +205,39 @@ export interface FilingParticipant extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'ParticipantName'
+       *   display name: 'OntologyVerificationState'
        */
-      participantName: $PropertyDef<'string', 'nullable', 'single'>;
+      ontologyVerificationState: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'PpcRegistrationNumber'
+       *   display name: 'ReceiptId'
        */
-      ppcRegistrationNumber: $PropertyDef<'string', 'nullable', 'single'>;
+      receiptId: $PropertyDef<'string', 'non-nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'RegistrationDate'
+       *   display name: 'RepositoryAnchorId'
        */
-      registrationDate: $PropertyDef<'timestamp', 'nullable', 'single'>;
+      repositoryAnchorId: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'RootCid'
+       */
+      rootCid: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'SchemeEntryId'
+       */
+      schemeEntryId: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'StorageBackend'
+       */
+      storageBackend: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -217,22 +250,28 @@ export interface FilingParticipant extends $ObjectTypeDefinition {
        *   display name: 'ValidationDigest'
        */
       validationDigest: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'VerifiedAt'
+       */
+      verifiedAt: $PropertyDef<'timestamp', 'nullable', 'single'>;
     };
-    rid: 'ri.FilingParticipant';
+    rid: 'ri.Iso3166JamReceipt';
     status: 'ACTIVE';
-    titleProperty: 'entityId';
+    titleProperty: 'receiptId';
     type: 'object';
     visibility: undefined;
   };
 }
 
-export const FilingParticipant = {
+export const Iso3166JamReceipt = {
   type: 'object',
-  apiName: 'FilingParticipant',
+  apiName: 'Iso3166JamReceipt',
   osdkMetadata: $osdkMetadata,
-  primaryKeyApiName: 'entityId',
+  primaryKeyApiName: 'receiptId',
   primaryKeyType: 'string',
   internalDoNotUseMetadata: {
-    rid: 'ri.FilingParticipant',
+    rid: 'ri.Iso3166JamReceipt',
   },
-} satisfies FilingParticipant & { internalDoNotUseMetadata: { rid: string } } as FilingParticipant;
+} satisfies Iso3166JamReceipt & { internalDoNotUseMetadata: { rid: string } } as Iso3166JamReceipt;
