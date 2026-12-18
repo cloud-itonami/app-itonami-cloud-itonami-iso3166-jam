@@ -1,22 +1,16 @@
-export {
-  approveFilingCommit,
-  evaluateComplianceCheck,
-  recordAuditLedgerEntry,
-  registerMarketEntryFiling,
-  submitFilingForGovernorReview,
-} from './ontology/actions.js';
+export { confirmTaxonomyScheme, recordCrosswalkEdge, registerConceptNode } from './ontology/actions.js';
 export * as $Actions from './ontology/actions.js';
 export {} from './ontology/agents.js';
 export * as $Agents from './ontology/agents.js';
 export { DomainGovernedArtifact } from './ontology/interfaces.js';
 export * as $Interfaces from './ontology/interfaces.js';
 export {
-  AuditLedgerEntry,
-  ComplianceCheck,
-  FilingParticipant,
-  FilingPhaseGate,
-  MarketEntryFiling,
-  ProcurementRegulation,
+  RepositoryAnchor,
+  Iso3166JamConceptNode,
+  Iso3166JamCrosswalkEdge,
+  Iso3166JamReceipt,
+  Iso3166JamSchemeEntry,
+  BunruiTaikeiScheme,
 } from './ontology/objects.js';
 export * as $Objects from './ontology/objects.js';
 export {} from './ontology/queries.js';
